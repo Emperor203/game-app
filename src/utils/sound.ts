@@ -41,12 +41,13 @@ class SoundFX {
   }
 
   move() {
-    this.playTone(340, 0.08, 'sine', 0.12);
+    this.playTone(440, 0.045, 'sine', 0.11);
   }
 
   hit() {
-    this.playTone(180, 0.15, 'sawtooth', 0.14);
-    this.playTone(120, 0.2, 'square', 0.1, 0.04);
+    // Crisp wooden capture clack (no low sawtooth buzz)
+    this.playTone(720, 0.04, 'triangle', 0.14, 0);
+    this.playTone(420, 0.06, 'sine', 0.12, 0.025);
   }
 
   card() {
@@ -62,9 +63,9 @@ class SoundFX {
   }
 
   lose() {
-    this.playTone(350, 0.15, 'sawtooth', 0.1, 0);
-    this.playTone(280, 0.15, 'sawtooth', 0.1, 0.15);
-    this.playTone(210, 0.3, 'sawtooth', 0.1, 0.3);
+    this.playTone(392, 0.14, 'triangle', 0.11, 0);
+    this.playTone(329, 0.14, 'triangle', 0.11, 0.14);
+    this.playTone(261, 0.28, 'triangle', 0.11, 0.28);
   }
 
   score() {
