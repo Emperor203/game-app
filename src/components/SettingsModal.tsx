@@ -4,8 +4,7 @@ import { sfx } from '../utils/sound';
 export interface AppSettings {
   themeId: string;
   customBgImage: string | null;
-  cardStyle: '3d' | 'glass';
-  iconStyle: 'normal' | 'blur' | 'hidden';
+  cardStyle: '3d' | 'glass' | 'transparent';
   columns: 2 | 3;
   muted: boolean;
   haptics: boolean;
@@ -24,7 +23,6 @@ export const DEFAULT_SETTINGS: AppSettings = {
   themeId: 'navy',
   customBgImage: null,
   cardStyle: '3d',
-  iconStyle: 'normal',
   columns: 2,
   muted: false,
   haptics: true,
@@ -140,27 +138,26 @@ export function SettingsModal({ open, onClose, settings, onChange }: SettingsMod
           </div>
         </div>
 
-        {/* Card Style & Grid Columns */}
-        <div className="grid grid-cols-2 gap-3">
+        {/* Card Background Style & Grid Columns */}
+        <div className="space-y-3">
           <div className="space-y-1.5">
-            <div className="text-[11px] font-bold uppercase text-slate-300">Стиль кнопок</div>
-            <div className="grid grid-cols-2 gap-1 bg-[#0F1E33] p-1 rounded-xl">
-              <button
-                onClick={() => update({ cardStyle: '3d' })}
-                className={`py-1.5 rounded-lg text-[11px] font-bold ${
-                  settings.cardStyle === '3d' ? 'bg-sky-500 text-white' : 'text-slate-400'
-                }`}
-              >
-                3D
-              </button>
-              <button
-                onClick={() => update({ cardStyle: 'glass' })}
-                className={`py-1.5 rounded-lg text-[11px] font-bold ${
-                  settings.cardStyle === 'glass' ? 'bg-sky-500 text-white' : 'text-slate-400'
-                }`}
-              >
-                Стекло
-              </button>
+            <div className="text-[11px] font-bold uppercase text-slate-300">Фон плиток (карточек)</div>
+            <div className="grid grid-cols-3 gap-1 bg-[#0F1E33] p-1 rounded-xl">
+              {([
+                ['3d', 'Цветной'],
+                ['glass', 'Блюр'],
+                ['transparent', 'Убрать'],
+              ] as const).map(([key, label]) => (
+                <button
+                  key={key}
+                  onClick={() => update({ cardStyle: key })}
+                  className={`py-1.5 rounded-lg text-[11px] font-bold transition ${
+                    settings.cardStyle === key ? 'bg-sky-500 text-white' : 'text-slate-400'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
             </div>
           </div>
 
@@ -184,28 +181,6 @@ export function SettingsModal({ open, onClose, settings, onChange }: SettingsMod
                 3 в ряд
               </button>
             </div>
-          </div>
-        </div>
-
-        {/* Icon Style */}
-        <div className="space-y-1.5">
-          <div className="text-[11px] font-bold uppercase text-slate-300">Иконки на плитках</div>
-          <div className="grid grid-cols-3 gap-1 bg-[#0F1E33] p-1 rounded-xl">
-            {([
-              ['normal', 'Обычные'],
-              ['blur', 'Блюр'],
-              ['hidden', 'Убрать'],
-            ] as const).map(([key, label]) => (
-              <button
-                key={key}
-                onClick={() => update({ iconStyle: key })}
-                className={`py-1.5 rounded-lg text-[11px] font-bold transition ${
-                  settings.iconStyle === key ? 'bg-sky-500 text-white' : 'text-slate-400'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
           </div>
         </div>
 

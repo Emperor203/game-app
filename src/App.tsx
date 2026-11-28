@@ -196,14 +196,25 @@ export function App() {
                       }
                       setActiveGame(game.id);
                     }}
-                    className={`game-card-btn rounded-[22px] p-2.5 flex flex-col items-center justify-between text-center border-2 border-white/20 relative overflow-hidden ${
+                    className={`game-card-btn rounded-[22px] p-2.5 flex flex-col items-center justify-between text-center relative overflow-hidden ${
                       settings.columns === 3 ? 'min-h-[112px]' : 'min-h-[136px]'
-                    } ${settings.cardStyle === 'glass' ? 'backdrop-blur-md' : ''}`}
+                    } ${
+                      settings.cardStyle === 'glass'
+                        ? 'backdrop-blur-md border-2 border-white/25'
+                        : settings.cardStyle === 'transparent'
+                        ? 'border-2 border-transparent'
+                        : 'border-2 border-white/20'
+                    }`}
                     style={
                       settings.cardStyle === 'glass'
                         ? {
-                            backgroundColor: `${game.bg}A8`,
-                            boxShadow: '0 6px 16px rgba(0,0,0,0.35)',
+                            backgroundColor: 'rgba(255,255,255,0.12)',
+                            boxShadow: '0 6px 20px rgba(0,0,0,0.3)',
+                          }
+                        : settings.cardStyle === 'transparent'
+                        ? {
+                            backgroundColor: 'transparent',
+                            boxShadow: 'none',
                           }
                         : {
                             backgroundColor: game.bg,
@@ -211,21 +222,15 @@ export function App() {
                           }
                     }
                   >
-                    <span className={`${settings.columns === 3 ? 'text-[10px]' : 'text-[13px]'} font-black tracking-wide text-white uppercase leading-tight drop-shadow-sm`}>
+                    <span className={`${settings.columns === 3 ? 'text-[10px]' : 'text-[13px]'} font-black tracking-wide text-white uppercase leading-tight drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]`}>
                       {game.title}
                     </span>
 
-                    {settings.iconStyle !== 'hidden' && (
-                      <div
-                        className={`my-1 flex items-center justify-center transition ${
-                          settings.columns === 3 ? 'scale-75' : ''
-                        } ${settings.iconStyle === 'blur' ? 'blur-[2.5px] opacity-75' : ''}`}
-                      >
-                        <GameIcon id={game.id} />
-                      </div>
-                    )}
+                    <div className={`my-1 flex items-center justify-center ${settings.columns === 3 ? 'scale-75' : ''}`}>
+                      <GameIcon id={game.id} />
+                    </div>
 
-                    <span className="text-[10px] font-bold text-white/85 bg-black/15 px-2 py-0.5 rounded-full">
+                    <span className="text-[10px] font-bold text-white/90 bg-black/25 px-2 py-0.5 rounded-full">
                       {game.players} игр.
                     </span>
                   </button>
