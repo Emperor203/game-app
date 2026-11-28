@@ -94,6 +94,28 @@ export function shareInTelegram() {
   }
 }
 
+export function syncStatsToBot() {
+  const user = getTelegramUser();
+  if (!user?.id) return;
+  try {
+    fetch('https://game-app-kappa-rose.vercel.app/api/webhook', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'sync_stats',
+        userId: user.id,
+        name: user.first_name,
+        elo: localStorage.getItem('chess_elo') || '800',
+        bb: localStorage.getItem('bb_best') || '0',
+        bowling: localStorage.getItem('bowling_best') || '0',
+        snake: localStorage.getItem('snake_best') || '0',
+      }),
+    }).catch(() => {});
+  } catch {
+    // Ignore network errors
+  }
+}
+
 export function shareStatsInTelegram(params: {
   name: string;
   elo: string;

@@ -23,6 +23,7 @@ import {
   initTelegramApp,
   getTelegramUser,
   syncTelegramBackButton,
+  syncStatsToBot,
   shareInTelegram,
   tgHaptic,
   type TgUser,
@@ -44,6 +45,7 @@ export function App() {
   useEffect(() => {
     initTelegramApp();
     setTgUser(getTelegramUser());
+    syncStatsToBot();
     peerSync.initPeer();
     const unsubState = peerSync.subscribeState(() => setPeerTick((t) => t + 1));
     const unsubMsg = peerSync.subscribeMessages((msg) => {
@@ -59,7 +61,10 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    const goBack = () => setActiveGame(null);
+    const goBack = () => {
+      syncStatsToBot();
+      setActiveGame(null);
+    };
     syncTelegramBackButton(activeGame !== null, goBack);
     return () => syncTelegramBackButton(false, goBack);
   }, [activeGame]);
