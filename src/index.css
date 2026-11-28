@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@layer base {
+  * {
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body, #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif;
+    overscroll-behavior: none;
+  }
+}
+
+/* Custom tactile 3D card press animation */
+.game-card-btn {
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.game-card-btn:active {
+  transform: translateY(4px);
+}
+
+/* Hide scrollbars while keeping scrollability */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes pulse-wave {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+.animate-wave {
+  animation: pulse-wave 2.2s ease-in-out infinite;
+}
