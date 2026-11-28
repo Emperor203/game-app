@@ -104,7 +104,7 @@ export const GAMES: GameMeta[] = [
   },
   {
     id: 'bowling3d',
-    title: '3D БОУЛИНГ',
+    title: 'БОУЛИНГ',
     subtitle: 'Встряхни или свайпни шар',
     bg: '#0EA5E9',
     shadow: '#0369A1',
