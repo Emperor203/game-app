@@ -215,9 +215,15 @@ export function App() {
                       {game.title}
                     </span>
 
-                    <div className={`my-1 flex items-center justify-center ${settings.columns === 3 ? 'scale-75' : ''}`}>
-                      <GameIcon id={game.id} />
-                    </div>
+                    {settings.iconStyle !== 'hidden' && (
+                      <div
+                        className={`my-1 flex items-center justify-center transition ${
+                          settings.columns === 3 ? 'scale-75' : ''
+                        } ${settings.iconStyle === 'blur' ? 'blur-[2.5px] opacity-75' : ''}`}
+                      >
+                        <GameIcon id={game.id} />
+                      </div>
+                    )}
 
                     <span className="text-[10px] font-bold text-white/85 bg-black/15 px-2 py-0.5 rounded-full">
                       {game.players} игр.

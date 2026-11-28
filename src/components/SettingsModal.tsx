@@ -5,6 +5,7 @@ export interface AppSettings {
   themeId: string;
   customBgImage: string | null;
   cardStyle: '3d' | 'glass';
+  iconStyle: 'normal' | 'blur' | 'hidden';
   columns: 2 | 3;
   muted: boolean;
   haptics: boolean;
@@ -23,6 +24,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   themeId: 'navy',
   customBgImage: null,
   cardStyle: '3d',
+  iconStyle: 'normal',
   columns: 2,
   muted: false,
   haptics: true,
@@ -182,6 +184,28 @@ export function SettingsModal({ open, onClose, settings, onChange }: SettingsMod
                 3 в ряд
               </button>
             </div>
+          </div>
+        </div>
+
+        {/* Icon Style */}
+        <div className="space-y-1.5">
+          <div className="text-[11px] font-bold uppercase text-slate-300">Иконки на плитках</div>
+          <div className="grid grid-cols-3 gap-1 bg-[#0F1E33] p-1 rounded-xl">
+            {([
+              ['normal', 'Обычные'],
+              ['blur', 'Блюр'],
+              ['hidden', 'Убрать'],
+            ] as const).map(([key, label]) => (
+              <button
+                key={key}
+                onClick={() => update({ iconStyle: key })}
+                className={`py-1.5 rounded-lg text-[11px] font-bold transition ${
+                  settings.iconStyle === key ? 'bg-sky-500 text-white' : 'text-slate-400'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
         </div>
 
