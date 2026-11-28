@@ -16,6 +16,7 @@ import { ChessGame } from './games/ChessGame';
 import { SnakesAndLaddersGame } from './games/SnakesAndLaddersGame';
 import { AirHockeyGame } from './games/AirHockeyGame';
 import { BlockBlastGame } from './games/BlockBlastGame';
+import { Bowling3DGame } from './games/Bowling3DGame';
 import { SnakeGame } from './games/SnakeGame';
 import { sfx } from './utils/sound';
 import {
@@ -88,6 +89,7 @@ export function App() {
       case 'snakesladders': return <SnakesAndLaddersGame onBack={back} />;
       case 'airhockey': return <AirHockeyGame onBack={back} />;
       case 'blockblast': return <BlockBlastGame onBack={back} />;
+      case 'bowling3d': return <Bowling3DGame onBack={back} />;
       case 'snake': return <SnakeGame onBack={back} />;
       default: return null;
     }

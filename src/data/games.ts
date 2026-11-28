@@ -9,6 +9,7 @@ export type GameId =
   | 'snakesladders'
   | 'airhockey'
   | 'blockblast'
+  | 'bowling3d'
   | 'snake';
 
 export interface GameMeta {
@@ -100,6 +101,14 @@ export const GAMES: GameMeta[] = [
     bg: '#9152E0',
     shadow: '#5E27A6',
     players: '3-8',
+  },
+  {
+    id: 'bowling3d',
+    title: '3D БОУЛИНГ',
+    subtitle: 'Встряхни или свайпни шар',
+    bg: '#0EA5E9',
+    shadow: '#0369A1',
+    players: '1',
   },
   {
     id: 'snake',

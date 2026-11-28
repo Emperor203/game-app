@@ -226,6 +226,22 @@ export function GameIcon({ id }: { id: GameId }) {
         </svg>
       );
 
+    case 'bowling3d':
+      return (
+        <svg viewBox="0 0 120 90" className="w-24 h-18 drop-shadow-sm">
+          {/* 3D Pin */}
+          <path d="M72 74 L92 74 L88 42 C87 34 86 24 82 24 C78 24 77 34 76 42 Z" fill="#FFFFFF" stroke="#1E293B" strokeWidth="3" strokeLinejoin="round" />
+          <rect x="77" y="34" width="10" height="5" fill="#EF4444" stroke="#1E293B" strokeWidth="1.5" />
+          <circle cx="82" cy="20" r="6.5" fill="#FFFFFF" stroke="#1E293B" strokeWidth="3" />
+          {/* Bowling Ball */}
+          <circle cx="46" cy="54" r="22" fill="#0284C7" stroke="#1E293B" strokeWidth="3.5" />
+          <circle cx="39" cy="46" r="2.8" fill="#0F172A" />
+          <circle cx="48" cy="43" r="2.8" fill="#0F172A" />
+          <circle cx="46" cy="52" r="2.8" fill="#0F172A" />
+          <path d="M32 42 A14 14 0 0 1 46 36" fill="none" stroke="#7DD3FC" strokeWidth="3" strokeLinecap="round" />
+        </svg>
+      );
+
     case 'snake':
       return (
         <svg viewBox="0 0 120 90" className="w-24 h-18 drop-shadow-sm">
