@@ -22,6 +22,14 @@ export interface GameMeta {
 
 export const GAMES: GameMeta[] = [
   {
+    id: 'chess',
+    title: 'ШАХМАТЫ',
+    subtitle: 'Против бота или вдвоём',
+    bg: '#4A6572',
+    shadow: '#2B3E47',
+    players: '1-2',
+  },
+  {
     id: 'battleship',
     title: 'МОРСКОЙ БОЙ',
     subtitle: 'Бой с ботом или 2 игрока',
@@ -68,14 +76,6 @@ export const GAMES: GameMeta[] = [
     bg: '#E63956',
     shadow: '#A11A31',
     players: '1-4',
-  },
-  {
-    id: 'chess',
-    title: 'ШАХМАТЫ',
-    subtitle: 'Против бота или вдвоём',
-    bg: '#4A6572',
-    shadow: '#2B3E47',
-    players: '1-2',
   },
   {
     id: 'snakesladders',

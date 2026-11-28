@@ -246,6 +246,12 @@ interface LastMoveInfo {
   badge: MoveBadge | null;
 }
 
+interface HistoryEntry {
+  board: (Piece | null)[][];
+  lastMove: LastMoveInfo | null;
+  mover: Color | null;
+}
+
 const BADGE_STYLE: Record<MoveBadge, { text: string; bg: string; label: string }> = {
   brilliant: { text: '!!', bg: '#1BACA6', label: 'Бриллиантовый ход!' },
   great: { text: '!', bg: '#5C8BB0', label: 'Отличный ход!' },
@@ -322,6 +328,8 @@ export function ChessGame({ onBack }: { onBack: () => void }) {
   const [inCheck, setInCheck] = useState<Color | null>(null);
   const [result, setResult] = useState<'w' | 'b' | 'draw' | null>(null);
   const [lastMove, setLastMove] = useState<LastMoveInfo | null>(null);
+  const [history, setHistory] = useState<HistoryEntry[]>(() => [{ board: createBoard(), lastMove: null, mover: null }]);
+  const [reviewIdx, setReviewIdx] = useState<number | null>(null);
   const [dragFrom, setDragFrom] = useState<[number, number] | null>(null);
   const [dragPos, setDragPos] = useState<{ x: number; y: number } | null>(null);
   const boardRef = useRef<HTMLDivElement | null>(null);
@@ -372,6 +380,8 @@ export function ChessGame({ onBack }: { onBack: () => void }) {
     setDragPos(null);
     setEloDelta(null);
     setLastMove(null);
+    setHistory([{ board: createBoard(), lastMove: null, mover: null }]);
+    setReviewIdx(null);
     setResult(null);
     if (isOnline) {
       peerSync.send({ type: 'RESTART', gameId: 'chess' });
@@ -468,9 +478,12 @@ export function ChessGame({ onBack }: { onBack: () => void }) {
       }
 
       const { next, captured } = applyMove(currentBoard, bestAction.fr, bestAction.fc, bestAction.tr, bestAction.tc);
+      const aiBadge = classifyPlayerMove(currentBoard, next, 'b', bestAction.tr, bestAction.tc);
+      const aiMoveInfo: LastMoveInfo = { r: bestAction.tr, c: bestAction.tc, badge: aiBadge };
       if (captured) sfx.hit();
       else sfx.move();
-      setLastMove({ r: bestAction.tr, c: bestAction.tc, badge: null });
+      setLastMove(aiMoveInfo);
+      setHistory((prev) => [...prev, { board: next, lastMove: aiMoveInfo, mover: 'b' }]);
       setBoard(next);
 
       if (!evaluateTurnState(next, 'w')) {
@@ -488,10 +501,12 @@ export function ChessGame({ onBack }: { onBack: () => void }) {
     if (selected && isTarget) {
       const { next, captured } = applyMove(board, selected[0], selected[1], r, c);
       const badge = classifyPlayerMove(board, next, turn, r, c);
+      const moveInfo: LastMoveInfo = { r, c, badge };
       if (badge === 'brilliant') sfx.score();
       else if (captured) sfx.hit();
       else sfx.move();
-      setLastMove({ r, c, badge });
+      setLastMove(moveInfo);
+      setHistory((prev) => [...prev, { board: next, lastMove: moveInfo, mover: turn }]);
       setBoard(next);
       setSelected(null);
 
@@ -552,10 +567,12 @@ export function ChessGame({ onBack }: { onBack: () => void }) {
       if (legal.some(([tr, tc]) => tr === row && tc === col)) {
         const { next, captured } = applyMove(board, from[0], from[1], row, col);
         const badge = classifyPlayerMove(board, next, turn, row, col);
+        const moveInfo: LastMoveInfo = { r: row, c: col, badge };
         if (badge === 'brilliant') sfx.score();
         else if (captured) sfx.hit();
         else sfx.move();
-        setLastMove({ r: row, c: col, badge });
+        setLastMove(moveInfo);
+        setHistory((prev) => [...prev, { board: next, lastMove: moveInfo, mover: turn }]);
         setBoard(next);
         setSelected(null);
 
@@ -573,7 +590,28 @@ export function ChessGame({ onBack }: { onBack: () => void }) {
     }
   };
 
-  const checkedKing = inCheck ? findKing(board, inCheck) : null;
+  const displayEntry = reviewIdx !== null ? history[reviewIdx] : null;
+  const displayBoard = displayEntry ? displayEntry.board : board;
+  const displayLastMove = displayEntry ? displayEntry.lastMove : lastMove;
+  const checkedKing = reviewIdx === null && inCheck ? findKing(board, inCheck) : null;
+
+  const whiteMoves = history.filter((h) => h.mover === 'w');
+  const reviewStats = {
+    brilliant: whiteMoves.filter((h) => h.lastMove?.badge === 'brilliant').length,
+    great: whiteMoves.filter((h) => h.lastMove?.badge === 'great').length,
+    mistake: whiteMoves.filter((h) => h.lastMove?.badge === 'mistake').length,
+    blunder: whiteMoves.filter((h) => h.lastMove?.badge === 'blunder').length,
+  };
+  const accuracy =
+    whiteMoves.length === 0
+      ? 100
+      : Math.max(
+          15,
+          Math.round(
+            100 -
+              ((reviewStats.mistake * 12 + reviewStats.blunder * 25) / whiteMoves.length) * 3
+          )
+        );
 
   return (
     <GameShell
@@ -652,19 +690,19 @@ export function ChessGame({ onBack }: { onBack: () => void }) {
           ref={boardRef}
           className="w-full aspect-square rounded-2xl overflow-hidden border-4 border-[#6B4423] grid grid-cols-8 grid-rows-8 shadow-2xl touch-none"
         >
-          {board.map((row, r) =>
+          {displayBoard.map((row, r) =>
             row.map((cell, c) => {
               const isDark = (r + c) % 2 === 1;
-              const isSel = selected?.[0] === r && selected?.[1] === c;
-              const isDragged = dragFrom?.[0] === r && dragFrom?.[1] === c;
-              const isTarget = validTargets.some(([tr, tc]) => tr === r && tc === c);
+              const isSel = reviewIdx === null && selected?.[0] === r && selected?.[1] === c;
+              const isDragged = reviewIdx === null && dragFrom?.[0] === r && dragFrom?.[1] === c;
+              const isTarget = reviewIdx === null && validTargets.some(([tr, tc]) => tr === r && tc === c);
               const isKingDanger = checkedKing?.[0] === r && checkedKing?.[1] === c;
 
               return (
                 <button
                   key={`${r}-${c}`}
-                  onPointerDown={(e) => handlePointerDownCell(r, c, e)}
-                  onClick={() => handleCell(r, c)}
+                  onPointerDown={(e) => reviewIdx === null && handlePointerDownCell(r, c, e)}
+                  onClick={() => reviewIdx === null && handleCell(r, c)}
                   className={`aspect-square w-full h-full flex items-center justify-center relative ${
                     isKingDanger
                       ? 'bg-rose-500'
@@ -680,13 +718,13 @@ export function ChessGame({ onBack }: { onBack: () => void }) {
                     <span className="absolute inset-0.5 rounded-md border-4 border-rose-500/90 pointer-events-none z-10" />
                   )}
                   {cell && !isDragged && <ChessPieceSvg type={cell.type} color={cell.color} />}
-                  {lastMove && lastMove.r === r && lastMove.c === c && lastMove.badge && (
+                  {displayLastMove && displayLastMove.r === r && displayLastMove.c === c && displayLastMove.badge && (
                     <span
-                      title={BADGE_STYLE[lastMove.badge].label}
+                      title={BADGE_STYLE[displayLastMove.badge].label}
                       className="absolute -top-1 -right-1 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black text-white shadow-md border border-white/80 z-20 pointer-events-none"
-                      style={{ backgroundColor: BADGE_STYLE[lastMove.badge].bg }}
+                      style={{ backgroundColor: BADGE_STYLE[displayLastMove.badge].bg }}
                     >
-                      {BADGE_STYLE[lastMove.badge].text}
+                      {BADGE_STYLE[displayLastMove.badge].text}
                     </span>
                   )}
                 </button>
@@ -694,6 +732,65 @@ export function ChessGame({ onBack }: { onBack: () => void }) {
             })
           )}
         </div>
+
+        {/* Game Review Panel (after game ends) */}
+        {result && (
+          <div className="w-full rounded-2xl bg-[#0F1E33] border border-[#27466E] p-2.5 space-y-2">
+            {reviewIdx === null ? (
+              <button
+                onClick={() => { sfx.click(); setReviewIdx(history.length - 1); }}
+                className="w-full py-2 rounded-xl bg-[#1BACA6] hover:bg-[#20C9C2] text-white font-black text-xs uppercase tracking-wider shadow"
+              >
+                📊 Разбор партии (Точность {accuracy}%)
+              </button>
+            ) : (
+              <>
+                <div className="flex items-center justify-between text-[11px] font-bold px-1">
+                  <span className="text-sky-300">Точность: {accuracy}%</span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[#1BACA6]">!! {reviewStats.brilliant}</span>
+                    <span className="text-[#5C8BB0]">! {reviewStats.great}</span>
+                    <span className="text-[#E6912C]">? {reviewStats.mistake}</span>
+                    <span className="text-[#CA3431]">?? {reviewStats.blunder}</span>
+                  </div>
+                </div>
+                <div className="grid grid-cols-5 gap-1.5">
+                  <button
+                    onClick={() => { sfx.click(); setReviewIdx(0); }}
+                    disabled={reviewIdx <= 0}
+                    className="py-1.5 rounded-lg bg-[#1B3152] disabled:opacity-40 font-black text-xs"
+                  >
+                    ⏮
+                  </button>
+                  <button
+                    onClick={() => { sfx.click(); setReviewIdx(Math.max(0, reviewIdx - 1)); }}
+                    disabled={reviewIdx <= 0}
+                    className="py-1.5 rounded-lg bg-[#1B3152] disabled:opacity-40 font-black text-xs"
+                  >
+                    ◀
+                  </button>
+                  <div className="flex items-center justify-center text-xs font-black text-slate-300">
+                    {reviewIdx}/{history.length - 1}
+                  </div>
+                  <button
+                    onClick={() => { sfx.click(); setReviewIdx(Math.min(history.length - 1, reviewIdx + 1)); }}
+                    disabled={reviewIdx >= history.length - 1}
+                    className="py-1.5 rounded-lg bg-[#1B3152] disabled:opacity-40 font-black text-xs"
+                  >
+                    ▶
+                  </button>
+                  <button
+                    onClick={() => { sfx.click(); setReviewIdx(history.length - 1); }}
+                    disabled={reviewIdx >= history.length - 1}
+                    className="py-1.5 rounded-lg bg-[#1B3152] disabled:opacity-40 font-black text-xs"
+                  >
+                    ⏭
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
 
         {dragFrom && dragPos && board[dragFrom[0]][dragFrom[1]] && (
           <div
