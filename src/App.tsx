@@ -119,16 +119,24 @@ export function App() {
               <div className="w-full flex items-center justify-between">
                 <button
                   onClick={() => { sfx.click(); setProfileOpen(true); }}
-                  className="flex items-center gap-2 bg-[#1D3557] hover:bg-[#24436E] pr-3 pl-1 py-1 rounded-full border border-sky-400/25 transition"
+                  className="flex items-center gap-2 pr-3 pl-1 py-1 rounded-full border backdrop-blur-md transition"
+                  style={{
+                    backgroundColor: `${activeAccent.color}22`,
+                    borderColor: `${activeAccent.color}55`,
+                  }}
                 >
                   {tgUser?.photo_url ? (
                     <img
                       src={tgUser.photo_url}
                       alt={tgUser.first_name}
-                      className="w-7 h-7 rounded-full object-cover border border-sky-300"
+                      className="w-7 h-7 rounded-full object-cover border"
+                      style={{ borderColor: activeAccent.color }}
                     />
                   ) : (
-                    <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[#229ED9] to-[#3B5BDB] flex items-center justify-center text-xs font-black text-white">
+                    <div
+                      className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-black text-white"
+                      style={{ background: `linear-gradient(135deg, ${activeAccent.color}, ${activeAccent.dark})` }}
+                    >
                       {tgUser?.first_name ? tgUser.first_name[0].toUpperCase() : <User className="w-3.5 h-3.5" />}
                     </div>
                   )}
@@ -136,7 +144,7 @@ export function App() {
                     <div className="text-[11px] font-black text-white max-w-[120px] truncate">
                       {tgUser?.first_name ?? 'Профиль'}
                     </div>
-                    <div className="text-[9px] font-bold text-sky-300/80 max-w-[120px] truncate">
+                    <div className="text-[9px] font-bold max-w-[120px] truncate" style={{ color: activeAccent.color }}>
                       {tgUser?.username ? `@${tgUser.username}` : `ID: ${peerSync.myId}`}
                     </div>
                   </div>
@@ -145,30 +153,49 @@ export function App() {
                 <div className="flex items-center gap-1.5">
                   <button
                     onClick={() => { sfx.click(); setSettingsOpen(true); }}
-                    className="w-9 h-9 rounded-full bg-[#1D3557] flex items-center justify-center text-slate-300 hover:text-white"
+                    className="w-9 h-9 rounded-full flex items-center justify-center border backdrop-blur-md transition hover:scale-105"
+                    style={{
+                      backgroundColor: `${activeAccent.color}22`,
+                      borderColor: `${activeAccent.color}55`,
+                      color: activeAccent.color,
+                    }}
                     title="Настройки кастомизации"
                   >
-                    <Settings className="w-4 h-4 text-sky-300" />
+                    <Settings className="w-4 h-4" />
                   </button>
                   <button
                     onClick={toggleMute}
-                    className="w-9 h-9 rounded-full bg-[#1D3557] flex items-center justify-center text-slate-300 hover:text-white"
+                    className="w-9 h-9 rounded-full flex items-center justify-center border backdrop-blur-md transition hover:scale-105"
+                    style={{
+                      backgroundColor: `${activeAccent.color}22`,
+                      borderColor: `${activeAccent.color}55`,
+                    }}
                     title={settings.muted ? 'Включить звук' : 'Выключить звук'}
                   >
-                    {settings.muted ? <VolumeX className="w-4 h-4 text-rose-400" /> : <Volume2 className="w-4 h-4 text-emerald-400" />}
+                    {settings.muted ? (
+                      <VolumeX className="w-4 h-4 text-rose-400" />
+                    ) : (
+                      <Volume2 className="w-4 h-4" style={{ color: activeAccent.color }} />
+                    )}
                   </button>
                 </div>
               </div>
 
               <div className="flex items-center justify-center gap-2.5">
-                <div className="w-9 h-9 rounded-2xl bg-[#229ED9] border-2 border-sky-300/60 flex items-center justify-center shadow-lg">
+                <div
+                  className="w-9 h-9 rounded-2xl border-2 border-white/40 flex items-center justify-center shadow-lg transition"
+                  style={{ backgroundColor: activeAccent.color }}
+                >
                   <Send className="w-4 h-4 text-white -ml-0.5" />
                 </div>
                 <div className="text-center leading-tight">
                   <div className="text-lg font-black tracking-wide text-white uppercase">НАСТОЛКИ И</div>
                   <div className="text-xl font-black tracking-wider text-white uppercase">МИНИ-ИГРЫ</div>
                 </div>
-                <div className="w-9 h-9 rounded-2xl bg-[#2288E8] border-2 border-sky-300/60 flex items-center justify-center shadow-lg">
+                <div
+                  className="w-9 h-9 rounded-2xl border-2 border-white/40 flex items-center justify-center shadow-lg transition"
+                  style={{ backgroundColor: activeAccent.secondary }}
+                >
                   <Gamepad2 className="w-4 h-4 text-white" />
                 </div>
               </div>

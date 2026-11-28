@@ -67,6 +67,8 @@ interface SettingsModalProps {
 export function SettingsModal({ open, onClose, settings, onChange }: SettingsModalProps) {
   if (!open) return null;
 
+  const activeAccent = ACCENT_PRESETS.find((a) => a.id === settings.accentId) ?? ACCENT_PRESETS[0];
+
   const update = (patch: Partial<AppSettings>) => {
     sfx.click();
     const next = { ...settings, ...patch };
@@ -92,7 +94,7 @@ export function SettingsModal({ open, onClose, settings, onChange }: SettingsMod
       <div className="w-full max-w-md max-h-[88dvh] overflow-y-auto no-scrollbar rounded-3xl bg-[#162944]/80 backdrop-blur-xl border-2 border-white/15 p-5 shadow-2xl space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Palette className="w-5 h-5 text-sky-400" />
+            <Palette className="w-5 h-5" style={{ color: activeAccent.color }} />
             <h2 className="text-lg font-black uppercase tracking-wide">Кастомизация</h2>
           </div>
           <button
@@ -184,8 +186,9 @@ export function SettingsModal({ open, onClose, settings, onChange }: SettingsMod
                   key={key}
                   onClick={() => update({ cardStyle: key })}
                   className={`py-1.5 rounded-lg text-[11px] font-bold transition ${
-                    settings.cardStyle === key ? 'bg-sky-500 text-white' : 'text-slate-400'
+                    settings.cardStyle === key ? 'text-white' : 'text-slate-400'
                   }`}
+                  style={settings.cardStyle === key ? { backgroundColor: activeAccent.color } : undefined}
                 >
                   {label}
                 </button>
@@ -199,16 +202,18 @@ export function SettingsModal({ open, onClose, settings, onChange }: SettingsMod
               <button
                 onClick={() => update({ columns: 2 })}
                 className={`py-1.5 rounded-lg text-[11px] font-bold ${
-                  settings.columns === 2 ? 'bg-sky-500 text-white' : 'text-slate-400'
+                  settings.columns === 2 ? 'text-white' : 'text-slate-400'
                 }`}
+                style={settings.columns === 2 ? { backgroundColor: activeAccent.color } : undefined}
               >
                 2 в ряд
               </button>
               <button
                 onClick={() => update({ columns: 3 })}
                 className={`py-1.5 rounded-lg text-[11px] font-bold ${
-                  settings.columns === 3 ? 'bg-sky-500 text-white' : 'text-slate-400'
+                  settings.columns === 3 ? 'text-white' : 'text-slate-400'
                 }`}
+                style={settings.columns === 3 ? { backgroundColor: activeAccent.color } : undefined}
               >
                 3 в ряд
               </button>
