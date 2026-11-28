@@ -127,27 +127,71 @@ export function GameIcon({ id }: { id: GameId }) {
     case 'chess':
       return (
         <svg viewBox="0 0 120 90" className="w-24 h-18 drop-shadow-sm">
-          {/* King / Knight silhouette */}
-          <path d="M40 76 L80 76 L76 66 L44 66 Z" fill="#F8FAFC" stroke="#1E293B" strokeWidth="3.5" strokeLinejoin="round" />
-          <path d="M46 66 C46 50 52 40 46 32 C42 28 48 16 60 16 C70 16 76 26 76 34 C76 42 66 44 64 50 C64 56 72 60 72 66 Z" fill="#FFFFFF" stroke="#1E293B" strokeWidth="3.5" strokeLinejoin="round" />
-          <circle cx="56" cy="25" r="2.5" fill="#1E293B" />
+          {/* Mini chessboard base */}
+          <rect x="24" y="54" width="72" height="22" rx="4" fill="#F0D9B5" stroke="#1E293B" strokeWidth="3" />
+          <rect x="24" y="54" width="18" height="11" fill="#B58863" />
+          <rect x="60" y="54" width="18" height="11" fill="#B58863" />
+          <rect x="42" y="65" width="18" height="11" fill="#B58863" />
+          <rect x="78" y="65" width="18" height="11" fill="#B58863" />
+          {/* White King (left) */}
+          <g fill="#FFFFFF" stroke="#1E293B" strokeWidth="3" strokeLinejoin="round">
+            <path d="M44 10 L44 20 M39 14 L49 14" stroke="#FACC15" strokeWidth="3.5" strokeLinecap="round" />
+            <path d="M32 62 L56 62 L53 54 L35 54 Z" />
+            <path d="M35 54 C30 43 32 30 39 27 C42 26 43 29 44 31 C45 29 46 26 49 27 C56 30 58 43 53 54 Z" />
+          </g>
+          {/* Black Knight (right) */}
+          <g fill="#1E293B" stroke="#FFFFFF" strokeWidth="2" strokeLinejoin="round">
+            <path d="M64 62 L90 62 L87 54 L67 54 Z" />
+            <path d="M68 54 C67 44 70 33 77 27 L79 21 L84 26 C89 28 92 34 90 39 L84 38 L85 43 C86 47 88 50 87 54 Z" />
+            <circle cx="81" cy="31" r="1.8" fill="#FFFFFF" stroke="none" />
+          </g>
         </svg>
       );
 
     case 'snakesladders':
       return (
         <svg viewBox="0 0 120 90" className="w-24 h-18 drop-shadow-sm">
-          {/* Ladder */}
-          <line x1="28" y1="74" x2="48" y2="20" stroke="#FDE047" strokeWidth="4" strokeLinecap="round" />
-          <line x1="42" y1="74" x2="62" y2="20" stroke="#FDE047" strokeWidth="4" strokeLinecap="round" />
-          <line x1="32" y1="62" x2="46" y2="62" stroke="#FACC15" strokeWidth="3" />
-          <line x1="37" y1="48" x2="51" y2="48" stroke="#FACC15" strokeWidth="3" />
-          <line x1="42" y1="34" x2="56" y2="34" stroke="#FACC15" strokeWidth="3" />
-          {/* Snake */}
-          <path d="M90 22 C70 28 102 48 76 58 C62 64 72 76 86 72" fill="none" stroke="#4ADE80" strokeWidth="8" strokeLinecap="round" />
-          <circle cx="90" cy="22" r="6" fill="#22C55E" stroke="#1E293B" strokeWidth="2.5" />
-          <circle cx="88" cy="21" r="1.5" fill="#FFFFFF" />
-          <circle cx="92" cy="21" r="1.5" fill="#FFFFFF" />
+          {/* Wooden Ladder with dark outline */}
+          <g strokeLinecap="round">
+            <line x1="25" y1="74" x2="43" y2="18" stroke="#1E293B" strokeWidth="7" />
+            <line x1="41" y1="74" x2="59" y2="18" stroke="#1E293B" strokeWidth="7" />
+            <line x1="25" y1="74" x2="43" y2="18" stroke="#FACC15" strokeWidth="4" />
+            <line x1="41" y1="74" x2="59" y2="18" stroke="#FACC15" strokeWidth="4" />
+            <line x1="29" y1="61" x2="45" y2="61" stroke="#FDE047" strokeWidth="3.5" />
+            <line x1="34" y1="46" x2="50" y2="46" stroke="#FDE047" strokeWidth="3.5" />
+            <line x1="39" y1="31" x2="55" y2="31" stroke="#FDE047" strokeWidth="3.5" />
+          </g>
+          {/* Cartoon S-shaped Snake with outline, spots & forked tongue */}
+          <path
+            d="M84 24 C66 28 98 44 74 56 C62 62 72 74 88 70"
+            fill="none"
+            stroke="#1E293B"
+            strokeWidth="12"
+            strokeLinecap="round"
+          />
+          <path
+            d="M84 24 C66 28 98 44 74 56 C62 62 72 74 88 70"
+            fill="none"
+            stroke="#4ADE80"
+            strokeWidth="7.5"
+            strokeLinecap="round"
+          />
+          <path
+            d="M84 24 C66 28 98 44 74 56 C62 62 72 74 88 70"
+            fill="none"
+            stroke="#BBF7D0"
+            strokeWidth="2.5"
+            strokeDasharray="3 6"
+            strokeLinecap="round"
+          />
+          {/* Forked red tongue */}
+          <path d="M88 18 L93 12 M92 13 L97 13 M92 13 L93 8" stroke="#EF4444" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+          {/* Snake Head */}
+          <circle cx="85" cy="22" r="7.5" fill="#22C55E" stroke="#1E293B" strokeWidth="2.8" />
+          <circle cx="83" cy="20" r="2.2" fill="#FFFFFF" />
+          <circle cx="87.5" cy="20" r="2.2" fill="#FFFFFF" />
+          <circle cx="83.3" cy="20" r="1" fill="#0F172A" />
+          <circle cx="87.8" cy="20" r="1" fill="#0F172A" />
         </svg>
       );
 
