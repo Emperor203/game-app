@@ -4,7 +4,7 @@ import { GAMES, type GameId } from './data/games';
 import { GameIcon } from './components/GameIcons';
 import { FriendIdModal } from './components/FriendIdModal';
 import { ProfileModal } from './components/ProfileModal';
-import { SettingsModal, THEME_PRESETS, loadSettings, saveSettings, type AppSettings } from './components/SettingsModal';
+import { SettingsModal, THEME_PRESETS, ACCENT_PRESETS, loadSettings, saveSettings, type AppSettings } from './components/SettingsModal';
 import { peerSync } from './utils/peerSync';
 import { BattleshipGame } from './games/BattleshipGame';
 import { DurakGame } from './games/DurakGame';
@@ -73,6 +73,7 @@ export function App() {
   };
 
   const activeTheme = THEME_PRESETS.find((t) => t.id === settings.themeId) ?? THEME_PRESETS[0];
+  const activeAccent = ACCENT_PRESETS.find((a) => a.id === settings.accentId) ?? ACCENT_PRESETS[0];
 
   const renderGame = () => {
     const back = () => setActiveGame(null);
@@ -243,10 +244,14 @@ export function App() {
               <button
                 onClick={() => {
                   sfx.click();
-                  tgHaptic('medium');
+                  if (settings.haptics) tgHaptic('medium');
                   setIdModalOpen(true);
                 }}
-                className="py-3.5 px-2 rounded-2xl bg-[#1C7680]/85 hover:bg-[#218994] backdrop-blur-md text-white font-black text-xs tracking-wide uppercase border-2 border-white/20 shadow-[0_5px_0_#104A50] active:translate-y-1 active:shadow-none transition flex items-center justify-center gap-1.5"
+                className="py-3.5 px-2 rounded-2xl backdrop-blur-md text-white font-black text-xs tracking-wide uppercase border-2 border-white/20 active:translate-y-1 active:shadow-none transition flex items-center justify-center gap-1.5"
+                style={{
+                  backgroundColor: `${activeAccent.secondary}D9`,
+                  boxShadow: `0 5px 0 ${activeAccent.secondaryDark}`,
+                }}
               >
                 <UserPlus className="w-4 h-4 shrink-0" />
                 ПО ID ДРУГА
@@ -254,10 +259,14 @@ export function App() {
               <button
                 onClick={() => {
                   sfx.click();
-                  tgHaptic('medium');
+                  if (settings.haptics) tgHaptic('medium');
                   shareInTelegram();
                 }}
-                className="py-3.5 px-2 rounded-2xl bg-[#229ED9]/85 hover:bg-[#29ADEB] backdrop-blur-md text-white font-black text-xs tracking-wide uppercase border-2 border-white/20 shadow-[0_5px_0_#136B94] active:translate-y-1 active:shadow-none transition flex items-center justify-center gap-1.5"
+                className="py-3.5 px-2 rounded-2xl backdrop-blur-md text-white font-black text-xs tracking-wide uppercase border-2 border-white/20 active:translate-y-1 active:shadow-none transition flex items-center justify-center gap-1.5"
+                style={{
+                  backgroundColor: `${activeAccent.color}D9`,
+                  boxShadow: `0 5px 0 ${activeAccent.dark}`,
+                }}
               >
                 <Send className="w-4 h-4 shrink-0" />
                 ПРИГЛАСИТЬ

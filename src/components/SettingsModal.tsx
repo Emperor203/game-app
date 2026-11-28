@@ -3,12 +3,22 @@ import { sfx } from '../utils/sound';
 
 export interface AppSettings {
   themeId: string;
+  accentId: string;
   customBgImage: string | null;
   cardStyle: '3d' | 'glass' | 'transparent';
   columns: 2 | 3;
   muted: boolean;
   haptics: boolean;
 }
+
+export const ACCENT_PRESETS = [
+  { id: 'sky', name: 'Голубой', color: '#229ED9', dark: '#136B94', secondary: '#1C7680', secondaryDark: '#104A50' },
+  { id: 'purple', name: 'Неон', color: '#8B5CF6', dark: '#5B21B6', secondary: '#6D28D9', secondaryDark: '#4C1D95' },
+  { id: 'emerald', name: 'Изумруд', color: '#10B981', dark: '#047857', secondary: '#0D9488', secondaryDark: '#115E59' },
+  { id: 'rose', name: 'Красный', color: '#EF4444', dark: '#B91C1C', secondary: '#E11D48', secondaryDark: '#9F1239' },
+  { id: 'amber', name: 'Золотой', color: '#F59E0B', dark: '#B45309', secondary: '#D97706', secondaryDark: '#92400E' },
+  { id: 'pink', name: 'Розовый', color: '#EC4899', dark: '#9D174D', secondary: '#DB2777', secondaryDark: '#831843' },
+];
 
 export const THEME_PRESETS = [
   { id: 'navy', name: 'Классика', from: '#172B47', to: '#112036', swatch: '#1E3A5F' },
@@ -21,6 +31,7 @@ export const THEME_PRESETS = [
 
 export const DEFAULT_SETTINGS: AppSettings = {
   themeId: 'navy',
+  accentId: 'sky',
   customBgImage: null,
   cardStyle: '3d',
   columns: 2,
@@ -77,8 +88,8 @@ export function SettingsModal({ open, onClose, settings, onChange }: SettingsMod
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-3">
-      <div className="w-full max-w-md max-h-[88dvh] overflow-y-auto no-scrollbar rounded-3xl bg-[#162944] border-2 border-[#27466E] p-5 shadow-2xl space-y-4">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-3">
+      <div className="w-full max-w-md max-h-[88dvh] overflow-y-auto no-scrollbar rounded-3xl bg-[#162944]/80 backdrop-blur-xl border-2 border-white/15 p-5 shadow-2xl space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Palette className="w-5 h-5 text-sky-400" />
@@ -112,6 +123,27 @@ export function SettingsModal({ open, onClose, settings, onChange }: SettingsMod
                   />
                   <span className="text-[11px] font-bold truncate">{t.name}</span>
                 </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Button / Accent Color Presets */}
+        <div className="space-y-2">
+          <div className="text-xs font-bold uppercase text-slate-300">Цвет кнопок</div>
+          <div className="grid grid-cols-6 gap-2">
+            {ACCENT_PRESETS.map((a) => {
+              const active = settings.accentId === a.id;
+              return (
+                <button
+                  key={a.id}
+                  onClick={() => update({ accentId: a.id })}
+                  title={a.name}
+                  className={`h-9 rounded-xl border-2 transition ${
+                    active ? 'border-white scale-110 shadow-lg' : 'border-white/20 opacity-80'
+                  }`}
+                  style={{ backgroundColor: a.color }}
+                />
               );
             })}
           </div>
