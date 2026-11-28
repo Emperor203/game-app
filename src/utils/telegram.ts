@@ -81,14 +81,41 @@ export function tgHaptic(style: 'light' | 'medium' | 'heavy' = 'light') {
 }
 
 export function shareInTelegram() {
-  const text = encodeURIComponent('Го играть в настолки и аркады! (УНО, Шахматы, Морской бой, Шашки, Блок Бласт)');
-  const url = encodeURIComponent(window.location.href);
+  const text = encodeURIComponent('Го играть в настолки и аркады! (Шахматы, Морской бой, УНО, Шашки, Блок Бласт, 3D Боулинг)');
+  const url = encodeURIComponent('https://game-app-kappa-rose.vercel.app/');
   const shareUrl = `https://t.me/share/url?url=${url}&text=${text}`;
   const tg = getTg();
   if (tg?.openTelegramLink) {
     tg.openTelegramLink(shareUrl);
   } else if (navigator.share) {
-    navigator.share({ title: 'Игры для друзей', text: 'Го играть!', url: window.location.href }).catch(() => {});
+    navigator.share({ title: 'Игры для друзей', text: 'Го играть!', url: 'https://game-app-kappa-rose.vercel.app/' }).catch(() => {});
+  } else {
+    window.open(shareUrl, '_blank');
+  }
+}
+
+export function shareStatsInTelegram(params: {
+  name: string;
+  elo: string;
+  blockBlast: string;
+  snake: string;
+  bowling: string;
+}) {
+  const rawText =
+    `🏆 Моя статистика в Настолках и Мини-Играх (${params.name}):\n` +
+    `♟ Шахматы Эло: ${params.elo}\n` +
+    `🧩 Блок Бласт: ${params.blockBlast}\n` +
+    `🎳 3D Боулинг: ${params.bowling}\n` +
+    `🐍 Змейка: ${params.snake}\n\n` +
+    `Попробуй побить мой рекорд! 👇`;
+  const text = encodeURIComponent(rawText);
+  const url = encodeURIComponent('https://game-app-kappa-rose.vercel.app/');
+  const shareUrl = `https://t.me/share/url?url=${url}&text=${text}`;
+  const tg = getTg();
+  if (tg?.openTelegramLink) {
+    tg.openTelegramLink(shareUrl);
+  } else if (navigator.share) {
+    navigator.share({ title: 'Мои рекорды', text: rawText, url: 'https://game-app-kappa-rose.vercel.app/' }).catch(() => {});
   } else {
     window.open(shareUrl, '_blank');
   }

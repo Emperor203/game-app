@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { X, Copy, Check, Trophy, User } from 'lucide-react';
-import { type TgUser } from '../utils/telegram';
+import { X, Copy, Check, Trophy, User, Send } from 'lucide-react';
+import { shareStatsInTelegram, type TgUser } from '../utils/telegram';
 import { peerSync } from '../utils/peerSync';
 import { sfx } from '../utils/sound';
 
@@ -22,6 +22,7 @@ export function ProfileModal({ open, onClose, user }: ProfileModalProps) {
   const chessElo = localStorage.getItem('chess_elo') || '800';
   const bbBest = localStorage.getItem('bb_best') || '0';
   const snakeBest = localStorage.getItem('snake_best') || '0';
+  const bowlingBest = localStorage.getItem('bowling_best') || '0';
 
   const copyId = () => {
     navigator.clipboard?.writeText(peerSync.myId);
@@ -79,11 +80,11 @@ export function ProfileModal({ open, onClose, user }: ProfileModalProps) {
         </div>
 
         {/* Stats */}
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           <div className="text-xs font-bold uppercase text-slate-300 flex items-center gap-1.5">
             <Trophy className="w-4 h-4 text-amber-400" /> Ваши рекорды
           </div>
-          <div className="grid grid-cols-3 gap-2 text-center">
+          <div className="grid grid-cols-2 gap-2 text-center">
             <div className="rounded-2xl bg-[#0F1E33] p-2.5 border border-white/10">
               <div className="text-[10px] text-slate-400 font-bold">Шахматы Эло</div>
               <div className="text-lg font-black text-amber-300">{chessElo}</div>
@@ -93,10 +94,31 @@ export function ProfileModal({ open, onClose, user }: ProfileModalProps) {
               <div className="text-lg font-black text-pink-300">{bbBest}</div>
             </div>
             <div className="rounded-2xl bg-[#0F1E33] p-2.5 border border-white/10">
+              <div className="text-[10px] text-slate-400 font-bold">3D Боулинг</div>
+              <div className="text-lg font-black text-sky-300">{bowlingBest}</div>
+            </div>
+            <div className="rounded-2xl bg-[#0F1E33] p-2.5 border border-white/10">
               <div className="text-[10px] text-slate-400 font-bold">Змейка</div>
               <div className="text-lg font-black text-lime-300">{snakeBest}</div>
             </div>
           </div>
+
+          <button
+            onClick={() => {
+              sfx.click();
+              shareStatsInTelegram({
+                name: displayName,
+                elo: chessElo,
+                blockBlast: bbBest,
+                snake: snakeBest,
+                bowling: bowlingBest,
+              });
+            }}
+            className="w-full py-3 rounded-2xl bg-[#229ED9] hover:bg-[#29ADEB] text-white font-black text-xs uppercase tracking-wider shadow-[0_4px_0_#136B94] active:translate-y-1 active:shadow-none transition flex items-center justify-center gap-2"
+          >
+            <Send className="w-4 h-4" />
+            Отправить статистику в чат
+          </button>
         </div>
       </div>
     </div>

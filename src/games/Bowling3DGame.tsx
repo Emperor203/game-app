@@ -301,6 +301,10 @@ export function Bowling3DGame({ onBack }: { onBack: () => void }) {
       g.score = nextScore;
       setScore(nextScore);
       setPinsLeft(nowStanding);
+      const prevBest = Number(localStorage.getItem('bowling_best') || '0');
+      if (nextScore > prevBest) {
+        localStorage.setItem('bowling_best', String(nextScore));
+      }
 
       if (knocked > 0) sfx.score();
 
