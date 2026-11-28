@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
-import { Gamepad2, Send, Volume2, VolumeX, UserPlus, Wifi, User } from 'lucide-react';
+import { Gamepad2, Send, Volume2, VolumeX, UserPlus, Wifi, User, Settings } from 'lucide-react';
 import { GAMES, type GameId } from './data/games';
 import { GameIcon } from './components/GameIcons';
 import { FriendIdModal } from './components/FriendIdModal';
 import { ProfileModal } from './components/ProfileModal';
+import { SettingsModal, THEME_PRESETS, loadSettings, saveSettings, type AppSettings } from './components/SettingsModal';
 import { peerSync } from './utils/peerSync';
 import { BattleshipGame } from './games/BattleshipGame';
 import { DurakGame } from './games/DurakGame';
@@ -30,7 +31,12 @@ export function App() {
   const [activeGame, setActiveGame] = useState<GameId | null>(null);
   const [idModalOpen, setIdModalOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [muted, setMuted] = useState(sfx.muted);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settings, setSettings] = useState<AppSettings>(() => {
+    const s = loadSettings();
+    sfx.muted = s.muted;
+    return s;
+  });
   const [tgUser, setTgUser] = useState<TgUser | null>(null);
   const [, setPeerTick] = useState(0);
 
@@ -58,10 +64,15 @@ export function App() {
   }, [activeGame]);
 
   const toggleMute = () => {
-    sfx.muted = !sfx.muted;
-    setMuted(sfx.muted);
-    if (!sfx.muted) sfx.click();
+    const nextMuted = !settings.muted;
+    sfx.muted = nextMuted;
+    const next = { ...settings, muted: nextMuted };
+    saveSettings(next);
+    setSettings(next);
+    if (!nextMuted) sfx.click();
   };
+
+  const activeTheme = THEME_PRESETS.find((t) => t.id === settings.themeId) ?? THEME_PRESETS[0];
 
   const renderGame = () => {
     const back = () => setActiveGame(null);
@@ -83,7 +94,20 @@ export function App() {
 
   return (
     <div className="h-dvh w-full bg-[#09121F] flex items-center justify-center sm:p-4 overflow-hidden">
-      <div className="w-full max-w-[430px] h-dvh sm:h-[min(844px,calc(100dvh-2rem))] sm:rounded-[38px] sm:border-[6px] sm:border-[#1E3554] bg-gradient-to-b from-[#172B47] to-[#112036] shadow-2xl overflow-hidden flex flex-col relative">
+      <div
+        className="w-full max-w-[430px] h-dvh sm:h-[min(844px,calc(100dvh-2rem))] sm:rounded-[38px] sm:border-[6px] sm:border-[#1E3554] shadow-2xl overflow-hidden flex flex-col relative"
+        style={
+          settings.customBgImage
+            ? {
+                backgroundImage: `linear-gradient(rgba(10,20,35,0.55), rgba(10,20,35,0.72)), url(${settings.customBgImage})`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+              }
+            : {
+                background: `linear-gradient(to bottom, ${activeTheme.from}, ${activeTheme.to})`,
+              }
+        }
+      >
         {activeGame ? (
           renderGame()
         ) : (
@@ -117,13 +141,22 @@ export function App() {
                   </div>
                 </button>
 
-                <button
-                  onClick={toggleMute}
-                  className="w-9 h-9 rounded-full bg-[#1D3557] flex items-center justify-center text-slate-300 hover:text-white"
-                  title={muted ? 'Включить звук' : 'Выключить звук'}
-                >
-                  {muted ? <VolumeX className="w-4 h-4 text-rose-400" /> : <Volume2 className="w-4 h-4 text-emerald-400" />}
-                </button>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    onClick={() => { sfx.click(); setSettingsOpen(true); }}
+                    className="w-9 h-9 rounded-full bg-[#1D3557] flex items-center justify-center text-slate-300 hover:text-white"
+                    title="Настройки кастомизации"
+                  >
+                    <Settings className="w-4 h-4 text-sky-300" />
+                  </button>
+                  <button
+                    onClick={toggleMute}
+                    className="w-9 h-9 rounded-full bg-[#1D3557] flex items-center justify-center text-slate-300 hover:text-white"
+                    title={settings.muted ? 'Включить звук' : 'Выключить звук'}
+                  >
+                    {settings.muted ? <VolumeX className="w-4 h-4 text-rose-400" /> : <Volume2 className="w-4 h-4 text-emerald-400" />}
+                  </button>
+                </div>
               </div>
 
               <div className="flex items-center justify-center gap-2.5">
@@ -151,29 +184,38 @@ export function App() {
 
             {/* Games Grid */}
             <main className="flex-1 overflow-y-auto no-scrollbar px-4 pb-24">
-              <div className="grid grid-cols-2 gap-3.5 pt-1">
+              <div className={`grid gap-3 pt-1 ${settings.columns === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
                 {GAMES.map((game) => (
                   <button
                     key={game.id}
                     onClick={() => {
                       sfx.click();
-                      tgHaptic('light');
+                      if (settings.haptics) tgHaptic('light');
                       if (peerSync.connected) {
                         peerSync.send({ type: 'GAME_SELECT', gameId: game.id });
                       }
                       setActiveGame(game.id);
                     }}
-                    className="game-card-btn rounded-[22px] p-3 flex flex-col items-center justify-between min-h-[136px] text-center border-2 border-white/15 relative overflow-hidden"
-                    style={{
-                      backgroundColor: game.bg,
-                      boxShadow: `0 6px 0 ${game.shadow}`,
-                    }}
+                    className={`game-card-btn rounded-[22px] p-2.5 flex flex-col items-center justify-between text-center border-2 border-white/20 relative overflow-hidden ${
+                      settings.columns === 3 ? 'min-h-[112px]' : 'min-h-[136px]'
+                    } ${settings.cardStyle === 'glass' ? 'backdrop-blur-md' : ''}`}
+                    style={
+                      settings.cardStyle === 'glass'
+                        ? {
+                            backgroundColor: `${game.bg}A8`,
+                            boxShadow: '0 6px 16px rgba(0,0,0,0.35)',
+                          }
+                        : {
+                            backgroundColor: game.bg,
+                            boxShadow: `0 6px 0 ${game.shadow}`,
+                          }
+                    }
                   >
-                    <span className="text-[13px] font-black tracking-wide text-white uppercase leading-tight drop-shadow-sm">
+                    <span className={`${settings.columns === 3 ? 'text-[10px]' : 'text-[13px]'} font-black tracking-wide text-white uppercase leading-tight drop-shadow-sm`}>
                       {game.title}
                     </span>
 
-                    <div className="my-1 flex items-center justify-center">
+                    <div className={`my-1 flex items-center justify-center ${settings.columns === 3 ? 'scale-75' : ''}`}>
                       <GameIcon id={game.id} />
                     </div>
 
@@ -215,6 +257,12 @@ export function App() {
 
         <FriendIdModal open={idModalOpen} onClose={() => setIdModalOpen(false)} />
         <ProfileModal open={profileOpen} onClose={() => setProfileOpen(false)} user={tgUser} />
+        <SettingsModal
+          open={settingsOpen}
+          onClose={() => setSettingsOpen(false)}
+          settings={settings}
+          onChange={setSettings}
+        />
       </div>
     </div>
   );
