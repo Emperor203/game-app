@@ -35,7 +35,6 @@ export default async function handler(req, res) {
                 {
                   text: '🎮 Открыть игры',
                   web_app: { url: 'https://game-app-kappa-rose.vercel.app/' },
-                  style: 'primary',
                 },
               ],
             ],
