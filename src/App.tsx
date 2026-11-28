@@ -185,15 +185,15 @@ export function App() {
               </div>
             </main>
 
-            {/* Bottom Sticky Action Bar */}
-            <div className="absolute bottom-0 inset-x-0 p-4 bg-gradient-to-t from-[#0D1A2C] via-[#0D1A2C]/95 to-transparent grid grid-cols-2 gap-2.5">
+            {/* Bottom Sticky Action Bar with Frosted Glass Blur */}
+            <div className="absolute bottom-0 inset-x-0 p-4 bg-[#0D1A2C]/55 backdrop-blur-xl border-t border-white/10 grid grid-cols-2 gap-2.5">
               <button
                 onClick={() => {
                   sfx.click();
                   tgHaptic('medium');
                   setIdModalOpen(true);
                 }}
-                className="py-3.5 px-2 rounded-2xl bg-[#1C7680] hover:bg-[#218994] text-white font-black text-xs tracking-wide uppercase border-2 border-white/15 shadow-[0_5px_0_#104A50] active:translate-y-1 active:shadow-none transition flex items-center justify-center gap-1.5"
+                className="py-3.5 px-2 rounded-2xl bg-[#1C7680]/85 hover:bg-[#218994] backdrop-blur-md text-white font-black text-xs tracking-wide uppercase border-2 border-white/20 shadow-[0_5px_0_#104A50] active:translate-y-1 active:shadow-none transition flex items-center justify-center gap-1.5"
               >
                 <UserPlus className="w-4 h-4 shrink-0" />
                 ПО ID ДРУГА
@@ -204,7 +204,7 @@ export function App() {
                   tgHaptic('medium');
                   shareInTelegram();
                 }}
-                className="py-3.5 px-2 rounded-2xl bg-[#229ED9] hover:bg-[#29ADEB] text-white font-black text-xs tracking-wide uppercase border-2 border-white/15 shadow-[0_5px_0_#136B94] active:translate-y-1 active:shadow-none transition flex items-center justify-center gap-1.5"
+                className="py-3.5 px-2 rounded-2xl bg-[#229ED9]/85 hover:bg-[#29ADEB] backdrop-blur-md text-white font-black text-xs tracking-wide uppercase border-2 border-white/20 shadow-[0_5px_0_#136B94] active:translate-y-1 active:shadow-none transition flex items-center justify-center gap-1.5"
               >
                 <Send className="w-4 h-4 shrink-0" />
                 ПРИГЛАСИТЬ
