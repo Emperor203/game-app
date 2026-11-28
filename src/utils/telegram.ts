@@ -1,5 +1,13 @@
 // Telegram Mini App SDK helper
 
+export interface TgUser {
+  id: number;
+  first_name: string;
+  last_name?: string;
+  username?: string;
+  photo_url?: string;
+}
+
 interface TgWebApp {
   ready: () => void;
   expand: () => void;
@@ -16,11 +24,7 @@ interface TgWebApp {
     impactOccurred: (style: 'light' | 'medium' | 'heavy') => void;
   };
   initDataUnsafe?: {
-    user?: {
-      id: number;
-      first_name: string;
-      username?: string;
-    };
+    user?: TgUser;
   };
 }
 
@@ -43,9 +47,13 @@ export function initTelegramApp() {
   }
 }
 
-export function getTelegramUserName(): string | null {
+export function getTelegramUser(): TgUser | null {
   const tg = getTg();
-  return tg?.initDataUnsafe?.user?.first_name ?? null;
+  return tg?.initDataUnsafe?.user ?? null;
+}
+
+export function getTelegramUserName(): string | null {
+  return getTelegramUser()?.first_name ?? null;
 }
 
 export function syncTelegramBackButton(show: boolean, onBack: () => void) {

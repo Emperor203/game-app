@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
-import { Gamepad2, Send, Volume2, VolumeX, UserPlus, Wifi } from 'lucide-react';
+import { Gamepad2, Send, Volume2, VolumeX, UserPlus, Wifi, User } from 'lucide-react';
 import { GAMES, type GameId } from './data/games';
 import { GameIcon } from './components/GameIcons';
 import { FriendIdModal } from './components/FriendIdModal';
+import { ProfileModal } from './components/ProfileModal';
 import { peerSync } from './utils/peerSync';
 import { BattleshipGame } from './games/BattleshipGame';
 import { DurakGame } from './games/DurakGame';
@@ -18,22 +19,24 @@ import { SnakeGame } from './games/SnakeGame';
 import { sfx } from './utils/sound';
 import {
   initTelegramApp,
-  getTelegramUserName,
+  getTelegramUser,
   syncTelegramBackButton,
   shareInTelegram,
   tgHaptic,
+  type TgUser,
 } from './utils/telegram';
 
 export function App() {
   const [activeGame, setActiveGame] = useState<GameId | null>(null);
   const [idModalOpen, setIdModalOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [muted, setMuted] = useState(sfx.muted);
-  const [tgName, setTgName] = useState<string | null>(null);
+  const [tgUser, setTgUser] = useState<TgUser | null>(null);
   const [, setPeerTick] = useState(0);
 
   useEffect(() => {
     initTelegramApp();
-    setTgName(getTelegramUserName());
+    setTgUser(getTelegramUser());
     peerSync.initPeer();
     const unsubState = peerSync.subscribeState(() => setPeerTick((t) => t + 1));
     const unsubMsg = peerSync.subscribeMessages((msg) => {
@@ -86,50 +89,64 @@ export function App() {
         ) : (
           <>
             {/* Header */}
-            <header className="pt-5 pb-3 px-4 flex flex-col items-center relative shrink-0">
-              <button
-                onClick={toggleMute}
-                className="absolute right-4 top-4 w-9 h-9 rounded-full bg-[#1D3557] flex items-center justify-center text-slate-300 hover:text-white"
-                title={muted ? 'Включить звук' : 'Выключить звук'}
-              >
-                {muted ? <VolumeX className="w-4 h-4 text-rose-400" /> : <Volume2 className="w-4 h-4 text-emerald-400" />}
-              </button>
+            <header className="pt-3 pb-3 px-4 flex flex-col items-center relative shrink-0 gap-2">
+              {/* Top Profile + Sound Row */}
+              <div className="w-full flex items-center justify-between">
+                <button
+                  onClick={() => { sfx.click(); setProfileOpen(true); }}
+                  className="flex items-center gap-2 bg-[#1D3557] hover:bg-[#24436E] pr-3 pl-1 py-1 rounded-full border border-sky-400/25 transition"
+                >
+                  {tgUser?.photo_url ? (
+                    <img
+                      src={tgUser.photo_url}
+                      alt={tgUser.first_name}
+                      className="w-7 h-7 rounded-full object-cover border border-sky-300"
+                    />
+                  ) : (
+                    <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[#229ED9] to-[#3B5BDB] flex items-center justify-center text-xs font-black text-white">
+                      {tgUser?.first_name ? tgUser.first_name[0].toUpperCase() : <User className="w-3.5 h-3.5" />}
+                    </div>
+                  )}
+                  <div className="text-left leading-tight">
+                    <div className="text-[11px] font-black text-white max-w-[120px] truncate">
+                      {tgUser?.first_name ?? 'Профиль'}
+                    </div>
+                    <div className="text-[9px] font-bold text-sky-300/80 max-w-[120px] truncate">
+                      {tgUser?.username ? `@${tgUser.username}` : `ID: ${peerSync.myId}`}
+                    </div>
+                  </div>
+                </button>
+
+                <button
+                  onClick={toggleMute}
+                  className="w-9 h-9 rounded-full bg-[#1D3557] flex items-center justify-center text-slate-300 hover:text-white"
+                  title={muted ? 'Включить звук' : 'Выключить звук'}
+                >
+                  {muted ? <VolumeX className="w-4 h-4 text-rose-400" /> : <Volume2 className="w-4 h-4 text-emerald-400" />}
+                </button>
+              </div>
 
               <div className="flex items-center justify-center gap-2.5">
-                <div className="w-10 h-10 rounded-2xl bg-[#229ED9] border-2 border-sky-300/60 flex items-center justify-center shadow-lg">
-                  <Send className="w-5 h-5 text-white -ml-0.5" />
+                <div className="w-9 h-9 rounded-2xl bg-[#229ED9] border-2 border-sky-300/60 flex items-center justify-center shadow-lg">
+                  <Send className="w-4 h-4 text-white -ml-0.5" />
                 </div>
                 <div className="text-center leading-tight">
-                  <div className="text-xl font-black tracking-wide text-white uppercase">НАСТОЛКИ И</div>
-                  <div className="text-2xl font-black tracking-wider text-white uppercase">МИНИ-ИГРЫ</div>
+                  <div className="text-lg font-black tracking-wide text-white uppercase">НАСТОЛКИ И</div>
+                  <div className="text-xl font-black tracking-wider text-white uppercase">МИНИ-ИГРЫ</div>
                 </div>
-                <div className="w-10 h-10 rounded-2xl bg-[#2288E8] border-2 border-sky-300/60 flex items-center justify-center shadow-lg">
-                  <Gamepad2 className="w-5 h-5 text-white" />
+                <div className="w-9 h-9 rounded-2xl bg-[#2288E8] border-2 border-sky-300/60 flex items-center justify-center shadow-lg">
+                  <Gamepad2 className="w-4 h-4 text-white" />
                 </div>
               </div>
 
-              <p className="text-sm font-semibold text-sky-200/80 mt-1">
-                {tgName ? `Привет, ${tgName}! Выбирай игру` : 'Играй с другом или против бота!'}
-              </p>
-
-              <button
-                onClick={() => { sfx.click(); setIdModalOpen(true); }}
-                className={`mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border transition ${
-                  peerSync.connected
-                    ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300'
-                    : 'bg-[#1D3557] border-sky-400/30 text-sky-200 hover:bg-[#24436E]'
-                }`}
-              >
-                {peerSync.connected ? (
-                  <>
-                    <Wifi className="w-3.5 h-3.5" /> Друг: {peerSync.peerId}
-                  </>
-                ) : (
-                  <>
-                    <UserPlus className="w-3.5 h-3.5" /> Ваш ID: {peerSync.myId}
-                  </>
-                )}
-              </button>
+              {peerSync.connected && (
+                <button
+                  onClick={() => { sfx.click(); setIdModalOpen(true); }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border bg-emerald-500/20 border-emerald-400/50 text-emerald-300"
+                >
+                  <Wifi className="w-3.5 h-3.5" /> Друг: {peerSync.peerId}
+                </button>
+              )}
             </header>
 
             {/* Games Grid */}
@@ -197,6 +214,7 @@ export function App() {
         )}
 
         <FriendIdModal open={idModalOpen} onClose={() => setIdModalOpen(false)} />
+        <ProfileModal open={profileOpen} onClose={() => setProfileOpen(false)} user={tgUser} />
       </div>
     </div>
   );
