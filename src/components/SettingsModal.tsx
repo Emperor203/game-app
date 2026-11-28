@@ -68,6 +68,7 @@ export function SettingsModal({ open, onClose, settings, onChange }: SettingsMod
   if (!open) return null;
 
   const activeAccent = ACCENT_PRESETS.find((a) => a.id === settings.accentId) ?? ACCENT_PRESETS[0];
+  const activeTheme = THEME_PRESETS.find((t) => t.id === settings.themeId) ?? THEME_PRESETS[0];
 
   const update = (patch: Partial<AppSettings>) => {
     sfx.click();
@@ -91,7 +92,13 @@ export function SettingsModal({ open, onClose, settings, onChange }: SettingsMod
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-3">
-      <div className="w-full max-w-md max-h-[88dvh] overflow-y-auto no-scrollbar rounded-3xl bg-[#162944]/80 backdrop-blur-xl border-2 border-white/15 p-5 shadow-2xl space-y-4">
+      <div
+        className="w-full max-w-md max-h-[88dvh] overflow-y-auto no-scrollbar rounded-3xl backdrop-blur-xl border-2 p-5 shadow-2xl space-y-4 transition-colors"
+        style={{
+          background: `linear-gradient(160deg, ${activeTheme.from}E6, ${activeTheme.to}F0)`,
+          borderColor: `${activeAccent.color}55`,
+        }}
+      >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Palette className="w-5 h-5" style={{ color: activeAccent.color }} />
@@ -115,9 +122,12 @@ export function SettingsModal({ open, onClose, settings, onChange }: SettingsMod
                 <button
                   key={t.id}
                   onClick={() => update({ themeId: t.id, customBgImage: null })}
-                  className={`p-2 rounded-2xl border-2 flex items-center gap-2 transition ${
-                    active ? 'border-sky-400 bg-[#1F3A5F]' : 'border-white/10 bg-[#0F1E33]'
-                  }`}
+                  className="p-2 rounded-2xl border-2 flex items-center gap-2 transition"
+                  style={
+                    active
+                      ? { borderColor: activeAccent.color, backgroundColor: `${activeAccent.color}25` }
+                      : { borderColor: 'rgba(255,255,255,0.1)', backgroundColor: 'rgba(0,0,0,0.28)' }
+                  }
                 >
                   <span
                     className="w-5 h-5 rounded-full border border-white/40 shrink-0"
@@ -155,8 +165,14 @@ export function SettingsModal({ open, onClose, settings, onChange }: SettingsMod
         <div className="space-y-2">
           <div className="text-xs font-bold uppercase text-slate-300">Своё фото на фон</div>
           <div className="flex items-center gap-2">
-            <label className="flex-1 py-2.5 px-3 rounded-2xl bg-[#1E3658] hover:bg-[#27466E] border border-sky-400/30 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition">
-              <ImagePlus className="w-4 h-4 text-sky-300" />
+            <label
+              className="flex-1 py-2.5 px-3 rounded-2xl border text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition hover:opacity-90"
+              style={{
+                backgroundColor: `${activeAccent.color}25`,
+                borderColor: `${activeAccent.color}55`,
+              }}
+            >
+              <ImagePlus className="w-4 h-4" style={{ color: activeAccent.color }} />
               <span>{settings.customBgImage ? 'Заменить фото' : 'Выбрать фото / обои'}</span>
               <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
             </label>
@@ -237,13 +253,22 @@ export function SettingsModal({ open, onClose, settings, onChange }: SettingsMod
 
           <button
             onClick={() => update({ haptics: !settings.haptics })}
-            className={`py-2.5 px-3 rounded-2xl border flex items-center justify-center gap-2 text-xs font-bold transition ${
+            className="py-2.5 px-3 rounded-2xl border flex items-center justify-center gap-2 text-xs font-bold transition"
+            style={
               settings.haptics
-                ? 'bg-sky-500/20 border-sky-400/40 text-sky-300'
-                : 'bg-[#0F1E33] border-white/10 text-slate-400'
-            }`}
+                ? {
+                    backgroundColor: `${activeAccent.color}25`,
+                    borderColor: `${activeAccent.color}66`,
+                    color: '#FFFFFF',
+                  }
+                : {
+                    backgroundColor: 'rgba(0,0,0,0.28)',
+                    borderColor: 'rgba(255,255,255,0.1)',
+                    color: '#94A3B8',
+                  }
+            }
           >
-            <Smartphone className="w-4 h-4" />
+            <Smartphone className="w-4 h-4" style={{ color: settings.haptics ? activeAccent.color : undefined }} />
             Вибро: {settings.haptics ? 'Вкл' : 'Выкл'}
           </button>
         </div>
