@@ -238,6 +238,70 @@ function calcNewElo(playerElo: number, botElo: number, actualScore: 1 | 0.5 | 0)
   return Math.max(100, Math.round(playerElo + 32 * (actualScore - expected)));
 }
 
+type MoveBadge = 'brilliant' | 'great' | 'mistake' | 'blunder';
+
+interface LastMoveInfo {
+  r: number;
+  c: number;
+  badge: MoveBadge | null;
+}
+
+const BADGE_STYLE: Record<MoveBadge, { text: string; bg: string; label: string }> = {
+  brilliant: { text: '!!', bg: '#1BACA6', label: 'Бриллиантовый ход!' },
+  great: { text: '!', bg: '#5C8BB0', label: 'Отличный ход!' },
+  mistake: { text: '?', bg: '#E6912C', label: 'Ошибка' },
+  blunder: { text: '??', bg: '#CA3431', label: 'Зевок!' },
+};
+
+// Evaluate move quality from White's perspective (only returns badge for notable moves, null for normal moves)
+function classifyPlayerMove(
+  beforeBoard: (Piece | null)[][],
+  afterBoard: (Piece | null)[][],
+  movingColor: Color,
+  tr: number,
+  tc: number
+): MoveBadge | null {
+  const opp: Color = movingColor === 'w' ? 'b' : 'w';
+  const oppLegal = getAllLegalMoves(afterBoard, opp);
+  const givesCheck = isInCheck(afterBoard, opp);
+
+  // Checkmate is always Brilliant !!
+  if (givesCheck && oppLegal.length === 0) return 'brilliant';
+
+  const matBefore = evaluateMaterial(beforeBoard); // positive = black ahead, negative = white ahead
+  // Compute opponent's best reply score
+  let worstAfterReply = evaluateMaterial(afterBoard);
+  for (const om of oppLegal) {
+    const { next } = applyMove(afterBoard, om.fr, om.fc, om.tr, om.tc);
+    const val = evaluateMaterial(next);
+    if (movingColor === 'w') {
+      if (val > worstAfterReply) worstAfterReply = val; // black maximizes
+    } else {
+      if (val < worstAfterReply) worstAfterReply = val; // white minimizes
+    }
+  }
+
+  // Swing from mover's perspective (positive = mover improved)
+  const swing = movingColor === 'w' ? matBefore - worstAfterReply : worstAfterReply - matBefore;
+
+  const movedPiece = afterBoard[tr][tc];
+  const wasCapture = beforeBoard[tr][tc] !== null;
+
+  // Brilliant: big tactical gain (>= 25) or strong sacrifice/check gaining >= 18
+  if (swing >= 25 || (givesCheck && swing >= 18) || (movedPiece && PIECE_VALUE[movedPiece.type] >= 30 && !wasCapture && swing >= 15)) {
+    return 'brilliant';
+  }
+  // Great: clear material win (>= 10)
+  if (swing >= 10) return 'great';
+  // Blunder: loses a minor piece/rook/queen (>= 28)
+  if (swing <= -28) return 'blunder';
+  // Mistake: loses a pawn+ (>= 10)
+  if (swing <= -10) return 'mistake';
+
+  // Normal move -> no sticker/badge!
+  return null;
+}
+
 export function ChessGame({ onBack }: { onBack: () => void }) {
   const isOnline = peerSync.connected;
   const myColor: Color = peerSync.isHost ? 'w' : 'b';
@@ -250,6 +314,7 @@ export function ChessGame({ onBack }: { onBack: () => void }) {
   const [selected, setSelected] = useState<[number, number] | null>(null);
   const [inCheck, setInCheck] = useState<Color | null>(null);
   const [result, setResult] = useState<'w' | 'b' | 'draw' | null>(null);
+  const [lastMove, setLastMove] = useState<LastMoveInfo | null>(null);
   const [dragFrom, setDragFrom] = useState<[number, number] | null>(null);
   const [dragPos, setDragPos] = useState<{ x: number; y: number } | null>(null);
   const boardRef = useRef<HTMLDivElement | null>(null);
@@ -299,6 +364,7 @@ export function ChessGame({ onBack }: { onBack: () => void }) {
     setDragFrom(null);
     setDragPos(null);
     setEloDelta(null);
+    setLastMove(null);
     setResult(null);
     if (isOnline) {
       peerSync.send({ type: 'RESTART', gameId: 'chess' });
@@ -397,6 +463,7 @@ export function ChessGame({ onBack }: { onBack: () => void }) {
       const { next, captured } = applyMove(currentBoard, bestAction.fr, bestAction.fc, bestAction.tr, bestAction.tc);
       if (captured) sfx.hit();
       else sfx.move();
+      setLastMove({ r: bestAction.tr, c: bestAction.tc, badge: null });
       setBoard(next);
 
       if (!evaluateTurnState(next, 'w')) {
@@ -413,8 +480,11 @@ export function ChessGame({ onBack }: { onBack: () => void }) {
     const isTarget = validTargets.some(([tr, tc]) => tr === r && tc === c);
     if (selected && isTarget) {
       const { next, captured } = applyMove(board, selected[0], selected[1], r, c);
-      if (captured) sfx.hit();
+      const badge = classifyPlayerMove(board, next, turn, r, c);
+      if (badge === 'brilliant') sfx.score();
+      else if (captured) sfx.hit();
       else sfx.move();
+      setLastMove({ r, c, badge });
       setBoard(next);
       setSelected(null);
 
@@ -474,8 +544,11 @@ export function ChessGame({ onBack }: { onBack: () => void }) {
       const legal = getLegalMovesForPiece(board, from[0], from[1]);
       if (legal.some(([tr, tc]) => tr === row && tc === col)) {
         const { next, captured } = applyMove(board, from[0], from[1], row, col);
-        if (captured) sfx.hit();
+        const badge = classifyPlayerMove(board, next, turn, row, col);
+        if (badge === 'brilliant') sfx.score();
+        else if (captured) sfx.hit();
         else sfx.move();
+        setLastMove({ r: row, c: col, badge });
         setBoard(next);
         setSelected(null);
 
@@ -600,6 +673,15 @@ export function ChessGame({ onBack }: { onBack: () => void }) {
                     <span className="absolute inset-0.5 rounded-md border-4 border-rose-500/90 pointer-events-none z-10" />
                   )}
                   {cell && !isDragged && <ChessPieceSvg type={cell.type} color={cell.color} />}
+                  {lastMove && lastMove.r === r && lastMove.c === c && lastMove.badge && (
+                    <span
+                      title={BADGE_STYLE[lastMove.badge].label}
+                      className="absolute -top-1 -right-1 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black text-white shadow-md border border-white/80 z-20 pointer-events-none"
+                      style={{ backgroundColor: BADGE_STYLE[lastMove.badge].bg }}
+                    >
+                      {BADGE_STYLE[lastMove.badge].text}
+                    </span>
+                  )}
                 </button>
               );
             })
