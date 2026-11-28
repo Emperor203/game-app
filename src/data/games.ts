@@ -62,11 +62,11 @@ export const GAMES: GameMeta[] = [
     players: '1',
   },
   {
-    id: 'durak',
-    title: 'ДУРАК',
-    subtitle: 'Подкидной 36 карт',
-    bg: '#EB4B4B',
-    shadow: '#AE2424',
+    id: 'snakesladders',
+    title: 'ЗМЕИ И ЛЕСТНИЦЫ',
+    subtitle: 'Доберись до клетки 100',
+    bg: '#16B8A6',
+    shadow: '#0D7D70',
     players: '1-2',
   },
   {
@@ -78,11 +78,11 @@ export const GAMES: GameMeta[] = [
     players: '1-2',
   },
   {
-    id: 'snakesladders',
-    title: 'ЗМЕИ И ЛЕСТНИЦЫ',
-    subtitle: 'Доберись до клетки 100',
-    bg: '#16B8A6',
-    shadow: '#0D7D70',
+    id: 'durak',
+    title: 'ДУРАК',
+    subtitle: 'Подкидной 36 карт',
+    bg: '#EB4B4B',
+    shadow: '#AE2424',
     players: '1-2',
   },
   {
