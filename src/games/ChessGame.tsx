@@ -285,17 +285,24 @@ function classifyPlayerMove(
   const swing = movingColor === 'w' ? matBefore - worstAfterReply : worstAfterReply - matBefore;
 
   const movedPiece = afterBoard[tr][tc];
-  const wasCapture = beforeBoard[tr][tc] !== null;
+  const capturedBefore = beforeBoard[tr][tc];
+  // Check if the moved piece is left under attack (sacrifice!) on the destination square
+  const oppCanCaptureMoved = oppLegal.some((om) => om.tr === tr && om.tc === tc);
+  const isSacrifice =
+    oppCanCaptureMoved &&
+    movedPiece &&
+    PIECE_VALUE[movedPiece.type] >= 30 &&
+    (!capturedBefore || PIECE_VALUE[capturedBefore.type] < PIECE_VALUE[movedPiece.type]);
 
-  // Brilliant: big tactical gain (>= 25) or strong sacrifice/check gaining >= 18
-  if (swing >= 25 || (givesCheck && swing >= 18) || (movedPiece && PIECE_VALUE[movedPiece.type] >= 30 && !wasCapture && swing >= 15)) {
+  // Brilliant (!!): true winning sacrifice that still gains >= +15 after opponent's best reply!
+  if (isSacrifice && swing >= 15) {
     return 'brilliant';
   }
-  // Great: clear material win (>= 10)
+  // Great (!): clear material win (>= +10)
   if (swing >= 10) return 'great';
-  // Blunder: loses a minor piece/rook/queen (>= 28)
+  // Blunder (??): loses a minor piece/rook/queen (>= 28)
   if (swing <= -28) return 'blunder';
-  // Mistake: loses a pawn+ (>= 10)
+  // Mistake (?): loses a pawn+ (>= 10)
   if (swing <= -10) return 'mistake';
 
   // Normal move -> no sticker/badge!
